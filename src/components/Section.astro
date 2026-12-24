@@ -1,0 +1,69 @@
+---
+import type { Section } from '../lib/types';
+
+interface Props {
+  section: Section;
+}
+
+const { id, title, print } = Astro.props.section;
+---
+
+<section id={id} class:list={['section', { 'no-print': !print }]} aria-labelledby={`${id}-title`}>
+  <div class="container layout">
+    <h2 id={`${id}-title`} class="reveal">{title}</h2>
+    <div class="content"><slot /></div>
+  </div>
+</section>
+
+<style>
+  .section {
+    padding-block: calc(var(--section-space) / 2);
+    scroll-margin-top: var(--header-height);
+  }
+
+  .layout {
+    display: grid;
+    gap: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  h2 {
+    font-size: var(--text-xl);
+  }
+
+  .content {
+    min-width: 0;
+  }
+
+  @media (min-width: 56rem) {
+    .layout {
+      grid-template-columns: 16rem minmax(0, 1fr);
+      gap: 3rem;
+    }
+  }
+
+  @media print {
+    .section {
+      padding-block: 0.85rem 0;
+      clear: both;
+    }
+
+    .layout {
+      display: block;
+      padding-top: 0;
+      border: 0;
+    }
+
+    .content {
+      margin-left: 39mm; /* 34mm heading + 5mm gap */
+    }
+
+    h2 {
+      float: left;
+      width: 34mm;
+      font-size: 1.25rem;
+      color: var(--accent);
+    }
+  }
+</style>

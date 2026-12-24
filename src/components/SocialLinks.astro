@@ -1,0 +1,84 @@
+---
+import type { ComponentProps } from 'astro/types';
+import { Icon } from 'astro-icon/components';
+import { shortUrl, socialLinks } from '../lib/utils';
+
+interface Props {
+  labels?: boolean;
+}
+
+const { labels = false } = Astro.props;
+---
+
+{socialLinks.length > 0 && (
+  <ul class:list={['social', { labels }]}>
+    {socialLinks.map((link) => (
+      <li>
+        <a href={link.url} rel="me noopener">
+          <Icon name={link.icon as ComponentProps<typeof Icon>['name']} aria-hidden="true" />
+          <span class="label">{link.label}</span>
+          <span class="print-only">{shortUrl(link.url)}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    min-width: 2rem;
+    font-size: var(--text-s);
+    transition:
+      color var(--speed) ease,
+      translate var(--speed) var(--ease);
+  }
+
+  a:hover {
+    color: var(--accent-text);
+    translate: 0 -2px;
+  }
+
+  a :global(svg) {
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  /* Icon-only on screen; the name stays available to screen readers. */
+  .social:not(.labels) .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @media print {
+    .social {
+      gap: 0.1rem 1.25rem;
+    }
+
+    a {
+      min-height: 0;
+      gap: 0.35rem;
+    }
+
+    a :global(svg) {
+      color: var(--accent);
+    }
+
+    .label {
+      display: none;
+    }
+  }
+</style>

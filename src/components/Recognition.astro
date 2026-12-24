@@ -1,0 +1,67 @@
+---
+import { site } from '../data/site';
+import { shortUrl } from '../lib/utils';
+
+const groups = [
+  { title: 'Awards & certifications', items: site.achievements },
+  { title: 'Publications & presentations', items: site.publications },
+].filter((group) => group.items.length > 0);
+---
+
+{groups.map((group) => (
+  <div class="group reveal">
+    <h3 class="eyebrow">{group.title}</h3>
+    <ul>
+      {group.items.map((item) => (
+        <li>
+          <div>
+            {item.url ? <a class="link" href={item.url} rel="noopener">{item.title}</a> : <span>{item.title}</span>}
+            {item.detail && <span class="detail"> — {item.detail}</span>}
+            {item.url && <span class="print-only"> ({shortUrl(item.url)})</span>}
+          </div>
+          {item.year && <span class="detail">{item.year}</span>}
+        </li>
+      ))}
+    </ul>
+  </div>
+))}
+
+<style>
+  .group + .group {
+    margin-top: 2.5rem;
+  }
+
+  h3 {
+    margin-bottom: 0.5rem;
+    font-family: var(--font-body);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .detail {
+    color: var(--muted);
+  }
+
+  @media print {
+    .group + .group {
+      margin-top: 0.6rem;
+    }
+
+    h3 {
+      margin: 0;
+    }
+
+    li {
+      padding: 0;
+      border: 0;
+      break-inside: avoid;
+    }
+  }
+</style>

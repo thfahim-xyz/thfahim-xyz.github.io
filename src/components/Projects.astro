@@ -1,0 +1,105 @@
+---
+import { site } from '../data/site';
+import ProjectCard from './ProjectCard.astro';
+
+const categories = [...new Set(site.projects.flatMap((project) => project.category || []))];
+---
+
+<div class="projects">
+  {categories.length > 1 && (
+    <div class="filters no-print" role="group" aria-label="Filter projects by category" hidden>
+      <button type="button" aria-pressed="true" data-filter="">All</button>
+      {categories.map((category) => (
+        <button type="button" aria-pressed="false" data-filter={category}>{category}</button>
+      ))}
+    </div>
+  )}
+  <p class="sr-only" aria-live="polite"></p>
+
+  <ul class="grid">
+    {site.projects.map((project) => (
+      <li class="reveal" data-category={project.category ?? ''}>
+        <ProjectCard project={project} />
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  const filters = document.querySelector<HTMLElement>('.filters');
+
+  if (filters) {
+    const buttons = [...filters.querySelectorAll('button')];
+    const items = [...document.querySelectorAll<HTMLElement>('[data-category]')];
+    const status = filters.parentElement?.querySelector('[aria-live]');
+    filters.hidden = false; // Only offered when JavaScript can act on it.
+
+    filters.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest('button');
+      if (!button) return;
+
+      const filter = button.dataset.filter;
+      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      for (const item of items) item.hidden = Boolean(filter) && item.dataset.category !== filter;
+
+      const count = items.filter((item) => !item.hidden).length;
+      if (status) status.textContent = `${count} ${count === 1 ? 'project' : 'projects'} shown`;
+    });
+  }
+</script>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+  }
+
+  button {
+    min-height: 2.75rem;
+    padding: 0.4rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    font-size: var(--text-s);
+    transition:
+      background-color var(--speed) ease,
+      border-color var(--speed) ease,
+      color var(--speed) ease;
+  }
+
+  button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  button[aria-pressed='true'] {
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .grid {
+    display: grid;
+    gap: 3rem 1.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  }
+
+  @media print {
+    .grid {
+      display: block;
+    }
+
+    /* Print every project, whatever filter is active on screen. */
+    li[hidden] {
+      display: list-item !important;
+    }
+
+    li {
+      list-style: none;
+      break-inside: avoid;
+      margin-bottom: 0.65rem;
+    }
+  }
+</style>

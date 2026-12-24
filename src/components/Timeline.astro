@@ -1,0 +1,89 @@
+---
+import { shortUrl } from '../lib/utils';
+
+interface Props {
+  entries: {
+    heading: string;
+    place: string;
+    period: string;
+    description?: string;
+    url?: string;
+  }[];
+}
+
+const { entries } = Astro.props;
+---
+
+<ol>
+  {entries.map((entry) => (
+    <li class="reveal">
+      <p class="period">{entry.period}</p>
+      <div>
+        <h3>{entry.heading}</h3>
+        <p class="place">
+          {entry.url ? <a class="link" href={entry.url} rel="noopener">{entry.place}</a> : entry.place}
+          {entry.url && <span class="print-only"> ({shortUrl(entry.url)})</span>}
+        </p>
+        {entry.description && <p class="description">{entry.description}</p>}
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  li {
+    display: grid;
+    gap: 0.25rem 2rem;
+    padding-block: 1.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  li:first-child {
+    padding-top: 0;
+  }
+
+  .period {
+    font-size: var(--text-s);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  h3 {
+    font-size: var(--text-l);
+  }
+
+  .place {
+    margin-top: 0.25rem;
+    font-weight: 500;
+  }
+
+  .description {
+    margin-top: 0.5rem;
+    color: var(--muted);
+  }
+
+  @media (min-width: 40rem) {
+    li {
+      grid-template-columns: 9rem minmax(0, 1fr);
+    }
+  }
+
+  @media print {
+    li {
+      grid-template-columns: 1fr;
+      gap: 0;
+      padding-block: 0 0.65rem;
+      border: 0;
+      break-inside: avoid;
+    }
+
+    h3 {
+      font-size: var(--text-m);
+    }
+
+    .place,
+    .description {
+      margin: 0;
+    }
+  }
+</style>

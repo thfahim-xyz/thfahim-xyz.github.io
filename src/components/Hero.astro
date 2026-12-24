@@ -1,0 +1,202 @@
+---
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import { site } from '../data/site';
+import { findImage, visibleSections } from '../lib/utils';
+import SocialLinks from './SocialLinks.astro';
+
+const { person, settings } = site;
+const photo = findImage(person.photo);
+const has = (id: string) => visibleSections.some((section) => section.id === id);
+---
+
+<section id="home" class:list={['hero', 'container', { 'with-photo': photo }]} aria-labelledby="hero-name">
+  <div class="text">
+    <p class="eyebrow greeting">{person.greeting}</p>
+    <h1 id="hero-name">
+      <span>{person.firstName}</span> <em>{person.lastName}</em>
+    </h1>
+    <p class="role">{person.title}</p>
+    <p class="intro">{person.intro}</p>
+
+    <p class="print-only contact-line">
+      {person.email && <a href={`mailto:${person.email}`}>{person.email}</a>}
+      {person.location && <span>{person.location}</span>}
+    </p>
+
+    <div class="actions no-print">
+      {has('projects') && <a class="button button-primary" href="#projects">View projects</a>}
+      {has('contact') && <a class="button button-secondary" href="#contact">Contact</a>}
+    </div>
+
+    <SocialLinks />
+
+    {person.location && (
+      <p class="location no-print">
+        <Icon name="lucide:map-pin" aria-hidden="true" /> {person.location}
+      </p>
+    )}
+  </div>
+
+  {photo && (
+    <div class:list={['photo', { 'no-print': !settings.printPhoto }]}>
+      <Image
+        src={photo}
+        alt={person.photoAlt}
+        widths={[320, 480, 640, 800]}
+        sizes="(min-width: 56rem) 24rem, 80vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+  )}
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    align-content: center;
+    gap: 3rem;
+    min-height: calc(100svh - var(--header-height));
+    padding-block: clamp(3rem, 5vw, 6rem);
+  }
+
+  h1 {
+    margin-block: 1rem 1.5rem;
+    font-size: var(--text-hero);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+
+  h1 span,
+  h1 em {
+    display: block;
+  }
+
+  em {
+    font-weight: 400;
+    color: var(--accent-text);
+  }
+
+  .role {
+    font-family: var(--font-heading);
+    font-size: var(--text-l);
+  }
+
+  .intro {
+    max-width: 34rem;
+    margin-top: 0.75rem;
+    color: var(--muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-block: 2rem 1.25rem;
+  }
+
+  .location {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 1rem;
+    font-size: var(--text-s);
+    color: var(--muted);
+  }
+
+  .photo {
+    width: min(100%, 24rem);
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 12rem 12rem var(--radius) var(--radius);
+    background: var(--surface);
+  }
+
+  .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (min-width: 56rem) {
+    .with-photo {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      align-items: center;
+    }
+
+    .photo {
+      justify-self: end;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .text > :global(*),
+    .photo {
+      animation: enter var(--speed-slow) var(--ease) both;
+    }
+
+    .text > :global(:nth-child(2)) {
+      animation-delay: 80ms;
+    }
+
+    .text > :global(:nth-child(n + 3)) {
+      animation-delay: 160ms;
+    }
+
+    .photo {
+      animation-delay: 200ms;
+    }
+  }
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      translate: 0 1.25rem;
+    }
+  }
+
+  @media print {
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.5rem;
+      min-height: 0;
+      padding-block: 0 1rem;
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .greeting {
+      display: none;
+    }
+
+    h1 {
+      margin-block: 0 0.35rem;
+      font-size: 2.6rem;
+    }
+
+    h1 span,
+    h1 em {
+      display: inline;
+    }
+
+    .intro {
+      max-width: none;
+      margin-top: 0.25rem;
+    }
+
+    .contact-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 1.25rem;
+      margin-block: 0.5rem 0.15rem;
+    }
+
+    .photo {
+      flex: none;
+      width: 28mm;
+      border-radius: var(--radius);
+    }
+  }
+</style>

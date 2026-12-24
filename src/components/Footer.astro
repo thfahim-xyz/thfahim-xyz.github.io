@@ -1,0 +1,60 @@
+---
+import { Icon } from 'astro-icon/components';
+import { site } from '../data/site';
+import SocialLinks from './SocialLinks.astro';
+
+const { firstName, lastName } = site.person;
+---
+
+<footer class="no-print">
+  <div class="container bar">
+    <p>© <span data-year>{new Date().getFullYear()}</span> {firstName} {lastName}</p>
+    <SocialLinks />
+    <a class="top" href="#home">
+      Back to top <Icon name="lucide:arrow-up" aria-hidden="true" />
+    </a>
+  </div>
+</footer>
+
+<script>
+  // Keeps the year current even if the site is not rebuilt.
+  const year = document.querySelector('[data-year]');
+  if (year) year.textContent = String(new Date().getFullYear());
+</script>
+
+<style>
+  footer {
+    margin-top: var(--section-space);
+    border-top: 1px solid var(--border);
+    font-size: var(--text-s);
+    color: var(--muted);
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 2rem;
+  }
+
+  .top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+  }
+
+  .top:hover {
+    color: var(--accent-text);
+  }
+
+  .top :global(svg) {
+    transition: translate var(--speed) var(--ease);
+  }
+
+  .top:hover :global(svg) {
+    translate: 0 -3px;
+  }
+</style>

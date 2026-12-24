@@ -1,0 +1,65 @@
+---
+import { Font, getImage } from 'astro:assets';
+import { site } from '../data/site';
+import { findImage, withBase } from '../lib/utils';
+import '../styles/themes.css';
+import '../styles/global.css';
+
+const { settings, person } = site;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+const shareSource = findImage(settings.shareImage);
+const shareImage = shareSource
+  ? new URL((await getImage({ src: shareSource, width: 1200, format: 'jpg' })).src, Astro.site)
+  : undefined;
+
+const fixedTheme = settings.defaultTheme === 'system' ? undefined : settings.defaultTheme;
+---
+
+<!doctype html>
+<html lang={settings.language} data-theme={fixedTheme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{settings.title}</title>
+    <meta name="description" content={settings.description} />
+    <meta name="author" content={`${person.firstName} ${person.lastName}`} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={settings.title} />
+    <meta property="og:description" content={settings.description} />
+    <meta property="og:url" content={canonical} />
+    {shareImage && <meta property="og:image" content={shareImage} />}
+    <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
+
+    <Font cssVariable="--font-body-web" preload={[{ weight: 400, style: 'normal', subset: 'latin' }]} />
+    <Font cssVariable="--font-heading-web" preload={[{ weight: 500, style: 'normal', subset: 'latin' }]} />
+
+    {/* Runs before the first paint, so the wrong theme never flashes. */}
+    <script is:inline define:vars={{ preset: settings.defaultTheme, canToggle: settings.themeToggle }}>
+      const root = document.documentElement;
+      const dark = matchMedia('(prefers-color-scheme: dark)');
+      const saved = () => {
+        try {
+          const value = canToggle ? localStorage.getItem('theme') : null;
+          return value === 'light' || value === 'dark' ? value : null;
+        } catch {
+          return null;
+        }
+      };
+      const apply = () => {
+        const system = dark.matches ? 'dark' : 'light';
+        root.dataset.theme = saved() ?? (preset === 'system' ? system : preset);
+      };
+      apply();
+      dark.addEventListener('change', apply);
+      root.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>

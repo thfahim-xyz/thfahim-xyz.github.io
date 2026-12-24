@@ -1,0 +1,161 @@
+---
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import type { Project } from '../lib/types';
+import { findImage, shortUrl } from '../lib/utils';
+
+interface Props {
+  project: Project;
+}
+
+const { title, description, category, technologies, image, demo, source } = Astro.props.project;
+const picture = findImage(image);
+const links = [
+  { url: demo, label: 'Live demo' },
+  { url: source, label: 'Source code' },
+].filter((link): link is { url: string; label: string } => Boolean(link.url));
+---
+
+<article>
+  <div class="media no-print">
+    {picture ? (
+      <Image
+        src={picture}
+        alt=""
+        widths={[400, 640, 960]}
+        sizes="(min-width: 56rem) 26rem, 100vw"
+        loading="lazy"
+      />
+    ) : (
+      <span aria-hidden="true">{title.charAt(0)}</span>
+    )}
+  </div>
+
+  {category && <p class="eyebrow category">{category}</p>}
+  <h3>{title}</h3>
+  <p class="description">{description}</p>
+
+  {technologies.length > 0 && (
+    <ul class="tags" aria-label="Technologies used">
+      {technologies.map((technology) => <li>{technology}</li>)}
+    </ul>
+  )}
+
+  {links.length > 0 && (
+    <p class="links">
+      {links.map(({ url, label }) => (
+        <a href={url} rel="noopener">
+          <span class="link">{label}<span class="sr-only"> for {title}</span></span>
+          <Icon class="no-print" name="lucide:arrow-up-right" aria-hidden="true" />
+          <span class="print-only">: {shortUrl(url)}</span>
+        </a>
+      ))}
+    </p>
+  )}
+</article>
+
+<style>
+  .media {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale var(--speed-slow) var(--ease);
+  }
+
+  .media span {
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    color: var(--muted);
+  }
+
+  article:hover img,
+  article:focus-within img {
+    scale: 1.06;
+  }
+
+  article:focus-within .media {
+    outline: 1px solid var(--accent);
+  }
+
+  h3 {
+    margin-block: 0.25rem 0.5rem;
+    font-size: var(--text-l);
+    transition: color var(--speed) ease;
+  }
+
+  article:hover h3 {
+    color: var(--accent-text);
+  }
+
+  .description {
+    color: var(--muted);
+  }
+
+  .tags {
+    margin-top: 1rem;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 0.75rem;
+    font-size: var(--text-s);
+    font-weight: 500;
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 2.75rem;
+  }
+
+  .links a:hover {
+    color: var(--accent-text);
+  }
+
+  .links a:hover .link {
+    background-size: 100% 1px;
+  }
+
+  @media print {
+    .category {
+      display: none;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: var(--text-m);
+    }
+
+    .tags {
+      margin: 0;
+    }
+
+    .links {
+      gap: 0 1.25rem;
+      margin: 0;
+      font-weight: 400;
+    }
+
+    .links a {
+      display: inline;
+      min-height: 0;
+    }
+
+    .links .sr-only {
+      display: none;
+    }
+  }
+</style>

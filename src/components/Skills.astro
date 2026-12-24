@@ -1,0 +1,45 @@
+---
+import { site } from '../data/site';
+
+const groups = site.skills.filter((group) => group.items.length > 0);
+---
+
+<div class="skills reveal">
+  {groups.map((group) => (
+    <div class="group">
+      <h3>{group.category}</h3>
+      <ul class="tags">
+        {group.items.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+  ))}
+</div>
+
+<style>
+  .skills {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+
+  h3 {
+    margin-bottom: 0.75rem;
+    font-size: var(--text-l);
+  }
+
+  @media print {
+    .skills {
+      gap: 0.5rem 1.5rem;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .group {
+      break-inside: avoid;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: var(--text-m);
+    }
+  }
+</style>

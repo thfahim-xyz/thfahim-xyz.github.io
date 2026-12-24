@@ -1,0 +1,224 @@
+---
+import { Icon } from 'astro-icon/components';
+import { site } from '../data/site';
+import { visibleSections } from '../lib/utils';
+
+const { person, settings } = site;
+const links = [
+  { id: 'home', title: 'Home' },
+  ...visibleSections.filter((section) => section.nav),
+];
+---
+
+<header class="header no-print">
+  <div class="container bar">
+    <a class="brand" href="#home">{person.firstName} {person.lastName}</a>
+
+    <nav aria-label="Main">
+      <button class="icon-button menu-button" type="button" popovertarget="menu">
+        <Icon name="lucide:menu" aria-hidden="true" />
+        <span class="sr-only">Menu</span>
+      </button>
+      <ul id="menu" class="menu" popover>
+        {links.map((link) => (
+          <li><a href={`#${link.id}`} data-nav={link.id}>{link.title}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    {settings.themeToggle && (
+      <button class="icon-button theme-toggle" type="button" aria-label="Switch colour theme">
+        <Icon class="moon" name="lucide:moon" aria-hidden="true" />
+        <Icon class="sun" name="lucide:sun" aria-hidden="true" />
+      </button>
+    )}
+  </div>
+</header>
+
+<script>
+  const root = document.documentElement;
+  const toggle = document.querySelector<HTMLButtonElement>('.theme-toggle');
+  const menu = document.querySelector<HTMLElement>('#menu');
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')];
+
+  const labelToggle = () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    toggle?.setAttribute('aria-label', `Switch to ${next} theme`);
+  };
+
+  toggle?.addEventListener('click', () => {
+    const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = theme;
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {
+      // Storage is blocked: the choice still applies to this visit.
+    }
+  });
+
+  new MutationObserver(labelToggle).observe(root, { attributeFilter: ['data-theme'] });
+  labelToggle();
+
+  const closeMenu = () => {
+    if (menu?.matches(':popover-open')) menu.hidePopover();
+  };
+  menu?.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a')) closeMenu();
+  });
+  matchMedia('(min-width: 48rem)').addEventListener('change', closeMenu);
+
+  // Underline the menu item for the section being read.
+  const targets = links.flatMap((link) => document.getElementById(link.dataset.nav ?? '') ?? []);
+  let queued = false;
+
+  const update = () => {
+    queued = false;
+    const atEnd = window.innerHeight + window.scrollY >= root.scrollHeight - 2;
+    const current = atEnd
+      ? targets.at(-1)
+      : targets.findLast((el) => el.getBoundingClientRect().top <= window.innerHeight * 0.4);
+
+    for (const link of links) {
+      if (link.dataset.nav === (current ?? targets[0])?.id) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
+  };
+
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
+
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  update();
+</script>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--glass);
+    backdrop-filter: var(--blur);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--header-height);
+  }
+
+  .brand {
+    margin-right: auto;
+    font-family: var(--font-heading);
+    font-size: var(--text-l);
+  }
+
+  .brand:hover {
+    color: var(--accent-text);
+  }
+
+  .icon-button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    font-size: 1.2rem;
+    transition: background-color var(--speed) ease;
+  }
+
+  .icon-button:hover {
+    background: var(--surface);
+  }
+
+  .theme-toggle {
+    display: none;
+  }
+
+  :global(.js) .theme-toggle {
+    display: grid;
+  }
+
+  .theme-toggle :global(.sun),
+  :global([data-theme='dark']) .theme-toggle :global(.moon) {
+    display: none;
+  }
+
+  :global([data-theme='dark']) .theme-toggle :global(.sun) {
+    display: block;
+  }
+
+  .theme-toggle:hover :global(svg) {
+    rotate: 18deg;
+  }
+
+  .theme-toggle :global(svg) {
+    transition: rotate var(--speed) var(--ease);
+  }
+
+  .menu {
+    position: fixed;
+    inset: var(--header-height) 0 auto;
+    width: auto;
+    margin: 0;
+    padding: 0.5rem var(--gutter) 1rem;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .menu a {
+    position: relative;
+    display: inline-block;
+    padding: 0.6rem 0;
+    font-size: var(--text-s);
+    color: var(--muted);
+  }
+
+  .menu a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0.3rem;
+    height: 2px;
+    background: var(--accent);
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale var(--speed) var(--ease);
+  }
+
+  .menu a:hover,
+  .menu a[aria-current] {
+    color: var(--text);
+  }
+
+  .menu a[aria-current]::after {
+    scale: 1 1;
+  }
+
+  @media (min-width: 48rem) {
+    .menu-button {
+      display: none;
+    }
+
+    .menu {
+      display: flex;
+      gap: 2rem;
+      position: static;
+      height: auto;
+      padding: 0;
+      margin-right: 1rem;
+      border: 0;
+      background: transparent;
+      overflow: visible;
+    }
+  }
+</style>

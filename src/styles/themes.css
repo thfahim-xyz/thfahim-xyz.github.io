@@ -1,0 +1,49 @@
+/*
+ * YOUR DESIGN CHOICES LIVE HERE.
+ * Colors use light-dark(LIGHT VALUE, DARK VALUE).
+ * Font families are chosen in src/data/site.ts so they can be downloaded at build time.
+ */
+:root {
+  /* Accent: change this one value. */
+  --accent: #2563eb;
+
+  /* Surfaces and text */
+  --bg: light-dark(#fbfaf7, #111110);
+  --surface: light-dark(#f2f0ea, #1a1a18);
+  --text: light-dark(#161615, #edebe6);
+  --muted: light-dark(#54514b, #b5b1a9);
+  --border: light-dark(#e4e1d9, #2b2a27);
+
+  /* Accent shades, derived for readable contrast */
+  --accent-text: light-dark(
+    color-mix(in srgb, var(--accent) 80%, black),
+    color-mix(in srgb, var(--accent) 60%, white)
+  );
+
+  /* Type */
+  --font-body: var(--font-body-web);
+  --font-heading: var(--font-heading-web);
+  --text-s: 0.875rem;
+  --text-m: 1.0625rem;
+  --text-l: clamp(1.2rem, 1.1rem + 0.5vw, 1.4rem);
+  --text-xl: clamp(2rem, 1.5rem + 2vw, 3rem);
+  --text-hero: clamp(3.5rem, 1.5rem + 9vw, 8.5rem);
+  --leading: 1.7;
+  --tracking-tight: -0.025em;
+  --tracking-wide: 0.14em;
+
+  /* Layout */
+  --width: 72rem;
+  --gutter: clamp(1.25rem, 5vw, 3rem);
+  --section-space: clamp(4rem, 9vw, 7.5rem);
+  --header-height: 4.25rem;
+  --radius: 0.375rem;
+  --radius-pill: 999px;
+
+  /* Motion and glass */
+  --speed: 220ms;
+  --speed-slow: 700ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --glass: color-mix(in srgb, var(--bg) 74%, transparent);
+  --blur: blur(14px) saturate(1.4);
+}

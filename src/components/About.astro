@@ -1,0 +1,78 @@
+---
+import { Icon } from 'astro-icon/components';
+import { site } from '../data/site';
+import { withBase } from '../lib/utils';
+
+const { biography, background, focus } = site.about;
+const { location, resume } = site.person;
+---
+
+<div class="about reveal">
+  <div class="bio">
+    {biography.map((paragraph) => <p>{paragraph}</p>)}
+  </div>
+
+  <dl>
+    {background && (
+      <div><dt class="eyebrow">Background</dt><dd>{background}</dd></div>
+    )}
+    {focus.length > 0 && (
+      <div><dt class="eyebrow">Focus</dt><dd>{focus.join(', ')}</dd></div>
+    )}
+    {location && (
+      <div class="no-print"><dt class="eyebrow">Based in</dt><dd>{location}</dd></div>
+    )}
+  </dl>
+
+  {resume.show && resume.file && (
+    <a class="button button-secondary no-print" href={withBase(resume.file)} download>
+      <Icon name="lucide:download" aria-hidden="true" />
+      {resume.label}
+    </a>
+  )}
+</div>
+
+<style>
+  .bio {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .bio p:first-child {
+    font-family: var(--font-heading);
+    font-size: var(--text-l);
+    line-height: 1.55;
+  }
+
+  dl {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    margin-block: 2.5rem;
+  }
+
+  dd {
+    margin: 0.35rem 0 0;
+  }
+
+  @media print {
+    .bio {
+      gap: 0.35rem;
+    }
+
+    .bio p:first-child {
+      font-family: var(--font-body);
+      font-size: var(--text-m);
+      line-height: var(--leading);
+    }
+
+    dl {
+      gap: 0.5rem;
+      margin-block: 0.6rem 0;
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+</style>
